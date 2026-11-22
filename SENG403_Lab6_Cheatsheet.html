@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENG 403 Lab 6 Cheatsheet</title>
+<style>
+:root{
+  --bg:#F5F7F8; --surface:#FFFFFF; --ink:#17202A; --muted:#5A6472; --line:#D5DCE1;
+  --accent:#0D6A68; --accent-soft:#E0EFEE; --warn:#9A5D0A; --warn-soft:#FAEFD9; --code:#EEF2F3;
+  --sans:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:Consolas, "SF Mono", Menlo, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;--bg:#12171C;--surface:#1A2129;--ink:#E3E8ED;--muted:#9AA5B0;--line:#2E3843;
+  --accent:#4DB5AE;--accent-soft:#16302F;--warn:#E2A94E;--warn-soft:#382B15;--code:#202A33}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;padding:0 16px}
+.wrap{max-width:1000px;margin:0 auto;padding-block:28px 64px;display:grid;gap:30px}
+h1{font-size:1.8rem;margin:0;line-height:1.2}
+h2{font-size:1.3rem;margin:0;color:var(--accent);border-top:1px solid var(--line);padding-top:20px}
+h3{font-size:1rem;margin:0}
+p{margin:0}
+section{display:grid;gap:12px}
+.note{font-size:.86rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);padding:.05em .35em;border-radius:4px}
+pre{margin:0;background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.45}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.two>div{display:grid;gap:6px;align-content:start}
+.lbl{font-size:.75rem;font-weight:700;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.callout{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;display:grid;gap:6px}
+.warnbox{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:12px 16px;display:grid;gap:6px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-size:.76rem;font-weight:600}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+td:first-child{min-width:130px}
+ul,ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+@page{size:A4;margin:14mm 12mm}
+@media print{body{background:#fff;font-size:12px;padding:0}.wrap,section,.two,.two>div{display:block}.wrap>*+*{margin-top:18px}section>*+*,.two>div+div,.two>div>*+*{margin-top:8px}pre{white-space:pre-wrap;font-size:.8rem}pre,.callout,.warnbox,tr{break-inside:avoid}.tw{overflow:visible;border-radius:0}td code{white-space:pre-wrap}h2{break-after:avoid}}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header style="display:grid;gap:10px">
+  <div class="note">SENG 403 · Software Quality Assurance and Testing · Gökçer Gökdal</div>
+  <h1>Lab 6 Cheatsheet · Integration and API testing</h1>
+  <p class="note">Sources: Myers, Chapter 5 · ISTQB® CTFL 2.2 · Week 10 slides 6–27. Keep this page open during the lab. The examples on this page come from the lecture (payment service, product 1). They are not the lab tasks, so they do not give you the answers.</p>
+</header>
+
+<section>
+  <h2>1 · Words</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Interface</b></td><td>The place where two parts meet: a function call, a file, a message, an HTTP request.</td></tr>
+      <tr><td><b>Component integration testing</b></td><td>Tests the interfaces and interactions between the components (modules) of one system.</td></tr>
+      <tr><td><b>System integration testing</b></td><td>Tests the interfaces between our system and other systems or external services, for example an API.</td></tr>
+      <tr><td><b>Big-bang / incremental</b></td><td>Big-bang: join all modules at once. Incremental: add one module at a time to the tested ones.</td></tr>
+      <tr><td><b>Top-down / bottom-up</b></td><td>Top-down starts with the module that calls the others and uses stubs. Bottom-up starts with the modules that call nobody and uses drivers.</td></tr>
+      <tr><td><b>Driver</b></td><td>Code that calls the module under test and checks the results. Today: pytest or JUnit.</td></tr>
+      <tr><td><b>Stub</b></td><td>A stand-in for a called part. It gives fixed answers. You check the <i>result</i> of your code.</td></tr>
+      <tr><td><b>Fake</b></td><td>A light but working version, for example an in-memory list instead of a database.</td></tr>
+      <tr><td><b>Mock</b></td><td>A stand-in that records calls. You check <i>how</i> it was called: how many times, with which values.</td></tr>
+      <tr><td><b>API</b></td><td>The requests a server understands. A web shop’s screen uses the same API that a test or a script can use.</td></tr>
+      <tr><td><b>Fixture</b></td><td>(pytest) A helper that prepares something for a test. The test gets it as a parameter, for example <code>juice_url</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>2 · HTTP in five lines</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Part</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Method + address</td><td><code>GET /api/Products/1</code> · <code>POST /rest/user/login</code></td></tr>
+      <tr><td>Header for login</td><td><code>Authorization: Bearer eyJ0eXAi…</code> (the token from the login answer)</td></tr>
+      <tr><td>JSON body</td><td><code>{"email": "a@test.local", "password": "secret"}</code></td></tr>
+      <tr><td>Status code</td><td>200 OK · 201 created · 400 input refused · 401 not logged in · 404 not found · 500 server error</td></tr>
+      <tr><td>JSON answer</td><td><code>{"status": "success", "data": {"id": 1, "name": "Apple Juice (1000ml)", "price": 1.99}}</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><p><b>See the requests:</b> open Juice Shop, press F12, open <b>Network</b> and the filter <b>Fetch/XHR</b>. Click a request: <b>Headers</b> (method, address, status), <b>Payload</b> (the body you sent), <b>Response</b> (the answer).</p></div>
+</section>
+
+<section class="py-block">
+  <h2>3 · Python: requests and pytest</h2>
+  <div class="two">
+    <div><span class="lbl">An API test (lecture example)</span>
+<pre>import requests
+
+def test_product_1_is_apple_juice(juice_url):
+    r = requests.get(juice_url + "/api/Products/1",
+                     timeout=10)
+    assert r.status_code == 200
+    assert "json" in r.headers["Content-Type"]
+    product = r.json()["data"]
+    assert product["name"] == "Apple Juice (1000ml)"</pre></div>
+    <div><span class="lbl">More requests</span>
+<pre># query parameters: ?q=text
+r = requests.get(url, params={"q": "text"})
+
+# POST with a JSON body
+r = requests.post(url, json={"email": e, "password": p})
+
+# with the login token
+r = requests.post(url, json=body,
+    headers={"Authorization": "Bearer " + token})
+
+r.json()             # the answer as dict / list
+r.text               # the answer as text</pre></div>
+  </div>
+  <div class="two">
+    <div><span class="lbl">Fixtures in conftest.py</span>
+<pre>def test_something(juice_url, new_customer):
+    juice_url               # "http://localhost:3000"
+    new_customer["email"]
+    new_customer["password"]
+    new_customer["token"]
+    new_customer["basket_id"]</pre>
+    <p class="note">Every test that asks for <code>new_customer</code> gets a fresh customer with an empty basket.</p></div>
+    <div><span class="lbl">One test, many values</span>
+<pre>import pytest
+
+@pytest.mark.parametrize("length, expected", [
+    (4, 400), (5, 201), (40, 201), (41, 400)])
+def test_password_length(length, expected):
+    ...
+
+# known bug: shows "xfailed" instead of a red test
+pytest.param(41, 400, marks=pytest.mark.xfail(
+    reason="bug: no upper limit", strict=True))</pre></div>
+  </div>
+</section>
+
+<section>
+  <h2>4 · Python: test doubles</h2>
+  <div class="two">
+    <div><span class="lbl">A stub: a small class (lecture)</span>
+<pre>class DeclinedPayment:
+    def charge(self, amount, currency):
+        return "DECLINED"
+
+order = place_order(19.98, payment=DeclinedPayment())
+assert order.status == "PAYMENT_FAILED"</pre>
+    <p class="note">A stub method can also <code>raise SomeError()</code> instead of returning a value.</p></div>
+    <div><span class="lbl">A mock: unittest.mock (lecture)</span>
+<pre>from unittest.mock import Mock
+
+payment = Mock()
+payment.charge.return_value = "OK"    # answer
+payment.charge.side_effect = TimeoutError()  # or: raise
+place_order(19.98, payment=payment)
+
+payment.charge.assert_called_once()   # weak
+payment.charge.assert_called_once_with(
+    pytest.approx(19.98), "TRY")      # strong</pre></div>
+  </div>
+  <div class="warnbox"><p><b>Money and decimals:</b> never compare floats with <code>==</code> only. Use <code>pytest.approx(45.0)</code> in Python and <code>assertEquals(45.0, actual, 0.001)</code> in Java.</p></div>
+</section>
+
+<section>
+  <h2>5 · Java: REST Assured, JUnit, Mockito</h2>
+  <div class="two">
+    <div><span class="lbl">An API test (lecture example)</span>
+<pre>given()
+.when()  .get("/api/Products/1")
+.then()  .statusCode(200)
+         .contentType(startsWith("application/json"))
+         .body("data.name", equalTo("Apple Juice (1000ml)"));
+
+// list checks (Hamcrest)
+.body("data", not(empty()))
+.body("data.name", everyItem(containsStringIgnoringCase("x")))
+
+// POST with a JSON body and a token
+given().contentType(ContentType.JSON)
+       .header("Authorization", "Bearer " + c.token())
+       .body(Map.of("email", e, "password", p))
+.when().post("/rest/user/login")
+.then().statusCode(200)
+       .extract().path("authentication.token");</pre></div>
+    <div><span class="lbl">Helpers and doubles</span>
+<pre>JuiceShop.Customer c = JuiceShop.newCustomer();
+c.email(); c.password(); c.token(); c.basketId();
+
+@ParameterizedTest
+@CsvSource({"4, 400", "5, 201", "40, 201", "41, 400"})
+void passwordLength(int length, int expected) { ... }
+
+// Mockito
+Payment p = mock(Payment.class);
+when(p.charge(anyDouble(), anyString())).thenReturn("OK");
+when(p.charge(anyDouble(), anyString()))
+    .thenThrow(new IllegalStateException("timeout"));
+verify(p).charge(anyDouble(), anyString());      // weak
+verify(p).charge(doubleThat(a -&gt; Math.abs(a - 19.98) &lt; 0.001),
+                 eq("TRY"));                       // strong</pre>
+    <p class="note">Static imports: <code>io.restassured.RestAssured.given</code>, <code>org.hamcrest.Matchers.*</code>, <code>org.mockito.Mockito.*</code>, <code>org.mockito.ArgumentMatchers.*</code>.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>6 · Boundary values (week 7)</h2>
+  <p>A rule says: a password has <b>5 to 40</b> characters. The partitions are ≤ 4 (invalid), 5–40 (valid), ≥ 41 (invalid). Two-value boundary value analysis takes the first and last value of each partition next to a boundary: <b>4, 5, 40, 41</b>. Test each value with all other inputs valid.</p>
+</section>
+
+<section>
+  <h2>7 · A bug report in five lines (week 9)</h2>
+  <pre>Title:     Register: password of 1 character is accepted
+Steps:     POST /api/Users {"email": "x@test.local", "password": "a", "passwordRepeat": "a"}
+Expected:  400, the rule says 5–40 characters
+Actual:    201, the customer is created
+Severity:  medium: weak passwords, the screen and the server disagree</pre>
+  <p class="note">This example is from the week 7 hunt. Write your own report in A3 in the same way.</p>
+</section>
+
+<section>
+  <h2>8 · When something goes wrong</h2>
+  <div class="tw"><table>
+    <thead><tr><th>You see</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td><code>Juice Shop does not answer at http://localhost:3000</code></td><td>Juice Shop is still starting (wait one minute) or stopped. In the terminal: <code>curl localhost:3000/rest/admin/application-version</code>. Still nothing? Rebuild the codespace (Command Palette → <i>Codespaces: Rebuild Container</i>).</td></tr>
+      <tr><td>401 instead of 200</td><td>You forgot the <code>Authorization: Bearer …</code> header, or a space after <code>Bearer</code>.</td></tr>
+      <tr><td>500 with a long HTML page when you add a product</td><td>The same product is already in this basket. Use a new customer for each value (the fixture or <code>newCustomer()</code> does this).</td></tr>
+      <tr><td><code>assert 45.00000001 == 45.0</code></td><td>Floating point. Use <code>pytest.approx</code> or a delta.</td></tr>
+      <tr><td>Java: <code>Cannot serialize object</code></td><td>Jackson is missing. Do not remove it from <code>pom.xml</code>.</td></tr>
+      <tr><td>A test is red after your correction</td><td>Run <b>all</b> tests, not only the new one. Did the correction break a unit test? Read its rule again.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
+</body>
+</html>

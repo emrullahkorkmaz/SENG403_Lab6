@@ -1,0 +1,17 @@
+# Two containers: "lab" (Python, Java, VS Code) and "juice-shop" (the shop we test).
+# The lab container shares the network of juice-shop, so Juice Shop is at http://localhost:3000.
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:v20.3.0   # same version as the class server
+    restart: unless-stopped
+
+  lab:
+    image: mcr.microsoft.com/devcontainers/python:3.12
+    volumes:
+      - ..:/workspaces/SENG403_Lab6:cached
+    command: sleep infinity
+    network_mode: service:juice-shop
+    depends_on:
+      - juice-shop
+    environment:
+      JUICE_URL: http://localhost:3000

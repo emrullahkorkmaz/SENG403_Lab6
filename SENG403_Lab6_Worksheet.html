@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENG 403 Lab 6 Worksheet</title>
+<style>
+:root{
+  --bg:#F5F7F8; --surface:#FFFFFF; --ink:#17202A; --muted:#5A6472; --line:#D5DCE1;
+  --accent:#0D6A68; --accent-soft:#E0EFEE; --warn:#9A5D0A; --warn-soft:#FAEFD9;
+  --code:#EEF2F3;
+  --sans:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:Consolas, "SF Mono", Menlo, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;--bg:#12171C;--surface:#1A2129;--ink:#E3E8ED;--muted:#9AA5B0;--line:#2E3843;
+  --accent:#4DB5AE;--accent-soft:#16302F;--warn:#E2A94E;--warn-soft:#382B15;--code:#202A33}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;padding:0 16px}
+.wrap{max-width:1000px;margin:0 auto;padding-block:32px 80px;display:grid;gap:36px}
+h1{font-size:1.9rem;margin:0;line-height:1.2}
+h2{font-size:1.4rem;margin:0;color:var(--accent);border-top:1px solid var(--line);padding-top:24px}
+h3{font-size:1.1rem;margin:0}
+p{margin:0}
+section{display:grid;gap:14px}
+.lang-note{font-size:.88rem;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.9em}
+code{background:var(--code);padding:.05em .35em;border-radius:4px}
+pre{margin:0;background:var(--code);border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:.88rem;line-height:1.5}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px}
+.callout{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;display:grid;gap:8px}
+.warnbox{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:12px 16px;display:grid;gap:6px}
+.id-row{display:flex;flex-wrap:wrap;gap:12px}
+.id-row label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);flex:1 1 220px}
+input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-size:.78rem;font-weight:600}
+tr:last-child td{border-bottom:0}
+td.n{width:36px;color:var(--muted);font-variant-numeric:tabular-nums}
+td input,td select,td textarea{padding:4px 6px}
+.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.inline label,.field{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+ul,ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:7px 14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme: dark){button.primary{color:#0E1418}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.saved{font-size:.82rem;color:var(--muted)}
+.track-java .py-only,.track-python .java-only{display:none}
+.step{display:inline-block;background:var(--accent);color:#fff;border-radius:5px;padding:0 7px;font-size:.8rem;font-weight:700;margin-right:6px}
+@media (prefers-color-scheme: dark){.step{color:#0E1418}}
+@media print{.bar,.noprint{display:none}body{background:#fff}}
+</style>
+</head>
+<body class="track-python">
+<div class="wrap">
+
+<header style="display:grid;gap:14px">
+  <div class="lang-note">SENG 403 · Software Quality Assurance and Testing · Gökçer Gökdal</div>
+  <h1>Lab 6 Worksheet · Week 10</h1>
+  <p>In this lab you do integration testing. In Part A your tests talk to a real Juice Shop over HTTP: these are API tests. In Part B you put three modules of a small shop together, you use a stub, and you make a weak mock test strong. The lab takes about 60 minutes.</p>
+  <p class="lang-note">You can write your answers in English or in Turkish.</p>
+  <div class="id-row">
+    <label>Your name (or the names of your pair)<input type="text" data-k="name" data-label="Name(s)"></label>
+    <label>Your student number<input type="text" data-k="no" data-label="Student no"></label>
+    <label>Your track (choose one language)
+      <select data-k="track" data-label="Track" id="track">
+        <option value="python">Python + pytest + requests + unittest.mock</option>
+        <option value="java">Java + JUnit + REST Assured + Mockito</option>
+      </select>
+    </label>
+  </div>
+  <div class="callout">
+    <p><b>Do you need a word, a rule or a command?</b> Open <a href="SENG403_Lab6_Cheatsheet.html" target="_blank" rel="noopener">SENG403_Lab6_Cheatsheet.html</a> in another browser tab and keep it open.</p>
+  </div>
+  <div class="warnbox">
+    <p><b>This browser saves your answers automatically.</b> At the end of the lab, click the button <b>Download my answers</b>. Then hand in the downloaded file together with your code files and your test files.</p>
+  </div>
+</header>
+
+<section>
+  <h2>The story of this lab</h2>
+  <div class="card">
+    <p>You work for the small company that makes the <b>JuiceBar</b> online shop. Three developers wrote three modules:</p>
+    <ul>
+      <li>the <b>Basket</b> team wrote <code>basket</code>: it computes the weight of a basket,</li>
+      <li>the <b>Courier</b> team wrote <code>courier</code>: it asks the courier company for a delivery price,</li>
+      <li>the <b>Checkout</b> team wrote <code>checkout</code>: it uses the other two and returns the delivery fee.</li>
+    </ul>
+    <p>Each team wrote unit tests for its own module. In the Checkout tests, the courier is replaced by a <b>mock</b>. All tests pass. Nobody has tested the three modules <b>together</b> yet.</p>
+    <p>The shop also uses the <b>Juice Shop API</b> for products, customers and baskets. Your manager says: "Please write integration tests: for the API, and for our own three modules together."</p>
+    <p>Remember the Mars Climate Orbiter: each part was tested, the connection was not.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How this lab works</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Minutes</th><th>Part</th><th>What you do</th></tr></thead>
+    <tbody>
+      <tr><td>0–8</td><td>Setup</td><td>You open the codespace. A real Juice Shop runs next to your code. You run the given tests: all 8 pass. The steps are in the <a href="https://github.com/gokcer/SENG403_Lab6#readme" target="_blank" rel="noopener">README of the lab</a>.</td></tr>
+      <tr><td>8–33</td><td>Part A</td><td><b>API tests.</b> You look at the API in the browser. You test the product search, the login and the basket quantity.</td></tr>
+      <tr><td>33–58</td><td>Part B</td><td><b>Our modules together.</b> You test the three real modules together, you write a stub, and you make a mock test strong.</td></tr>
+      <tr><td>bonus</td><td>Part D</td><td><b>This part is optional.</b> You ask an LLM to write API tests and you check them.</td></tr>
+      <tr><td>58–75</td><td>Debrief</td><td>In class, everybody talks about the results. If you work alone, answer the debrief questions. Then download your answers and hand them in.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout">
+    <p>1. The <b>expected result</b> of every test comes from a <b>rule</b> (the specification), never from what the program returns.</p>
+    <p>2. When a test fails, first ask: is my expected result right? Read the rule again. If the rule and your test agree, the program has a defect.</p>
+    <p>3. In Part B you are also the developer: when your test shows a defect in <i>our</i> code, correct the code. In Part A the defect is in Juice Shop: you cannot correct it, you <b>report</b> it.</p>
+  </div>
+</section>
+
+<section data-sec="Setup">
+  <h2>Setup (about 8 minutes)</h2>
+  <div class="card" data-sub="S0 Start">
+    <h3><span class="step">S0</span>Start the codespace and run the given tests</h3>
+    <ol>
+      <li>Follow the README: fork the repository, create a codespace, and wait until the terminal says <code>Lab 6 is ready</code>.</li>
+      <li>Open Juice Shop in your browser: in VS Code open the <b>Ports</b> tab (next to the Terminal), find port <b>3000 (Juice Shop)</b> and click the globe icon.</li>
+      <li class="py-only">In the terminal run <code>pytest -v</code>. The output ends with <code>8 passed</code>.</li>
+      <li class="java-only">In the terminal run <code>cd java</code> and then <code>mvn -q test</code>. There is no error. In <code>target/surefire-reports</code> you see 4 test classes and 8 tests.</li>
+    </ol>
+    <label class="field"><span>Which version does Juice Shop show? Open <code>/rest/admin/application-version</code> in the Juice Shop tab (add it to the address).</span><input type="text" data-k="s0ver" data-label="S0 Juice Shop version"></label>
+    <label class="field"><span>How many tests passed? Did anything fail?</span><input type="text" data-k="s0tests" data-label="S0 given tests"></label>
+  </div>
+</section>
+
+<section data-sec="Part A · API tests">
+  <h2>Part A · API tests (about 25 minutes)</h2>
+
+  <div class="card" data-sub="A0 Look at the API">
+    <h3><span class="step">A0</span>Look at the API in the browser (4 minutes)</h3>
+    <p>In the Juice Shop tab press <b>F12</b> and open <b>Network</b>, then the filter <b>Fetch/XHR</b>. Now type <code>apple</code> in the search box of Juice Shop and press Enter. Click the request that starts with <code>search</code>.</p>
+    <div class="inline">
+      <label>Method<input type="text" data-k="a0m" data-label="A0 method"></label>
+      <label>Address (path and query)<input type="text" data-k="a0p" data-label="A0 path"></label>
+      <label>Status code<input type="text" data-k="a0s" data-label="A0 status"></label>
+      <label>Name of the first product in the answer (Response tab)<input type="text" data-k="a0n" data-label="A0 first product"></label>
+    </div>
+  </div>
+
+  <div class="card" data-sub="A1 Search test">
+    <h3><span class="step">A1</span>Test the product search (6 minutes)</h3>
+    <p><b>Rule P:</b> <code>GET /rest/products/search?q=&lt;text&gt;</code> answers with status <b>200</b> and JSON. The JSON field <code>data</code> is a list of the products whose name or description contains the text. Upper and lower case do not matter.</p>
+    <p class="py-only">Open <code>test_api.py</code>. Under the comment for step A1, write <code>test_search_finds_only_matching_products(juice_url)</code>. Look at the given test <code>test_search_answers</code> for the start.</p>
+    <p class="java-only">Open <code>ApiTest.java</code>. Under the comment for step A1, write <code>searchFindsOnlyMatchingProducts()</code>. Look at the given test <code>searchAnswers()</code> for the start.</p>
+    <p>Check four things: (1) the status code, (2) the content type is JSON, (3) the list is not empty, (4) <b>every</b> product in the list contains "apple". Run the test.</p>
+    <label class="field"><span>Paste your test here.</span><textarea data-k="a1code" data-label="A1 my test" rows="6"></textarea></label>
+    <label class="field"><span>Does it pass? Which of the four checks would a beginner forget, and why is it important?</span><textarea data-k="a1ans" data-label="A1 result and the forgotten check"></textarea></label>
+  </div>
+
+  <div class="card" data-sub="A2 Login tests">
+    <h3><span class="step">A2</span>Test the login (6 minutes)</h3>
+    <p><b>Rule L:</b> <code>POST /rest/user/login</code> with the JSON body <code>{"email": …, "password": …}</code>. With the correct password the answer is <b>200</b>, and the field <code>authentication.token</code> contains a long text (the token). With a wrong password the answer is <b>401</b>.</p>
+    <p class="py-only">Use the fixture <code>new_customer</code> from <code>conftest.py</code>: it registers a new customer and gives you its e-mail, password, token and basket id. Write two tests: <code>test_login_with_wrong_password_is_refused</code> and <code>test_login_gives_a_token</code>.</p>
+    <p class="java-only">Use <code>JuiceShop.newCustomer()</code>: it registers a new customer and gives you its e-mail, password, token and basket id. Write two tests: <code>loginWithWrongPasswordIsRefused()</code> and <code>loginGivesAToken()</code>.</p>
+    <label class="field"><span>Paste your two tests here.</span><textarea data-k="a2code" data-label="A2 my tests" rows="7"></textarea></label>
+    <label class="field"><span>Why does every test get its own new customer? What could go wrong if all tests used the same customer?</span><textarea data-k="a2why" data-label="A2 why a new customer per test"></textarea></label>
+  </div>
+
+  <div class="card" data-sub="A3 Quantity boundaries">
+    <h3><span class="step">A3</span>Boundary values for the basket quantity (9 minutes)</h3>
+    <p><b>Rule Q:</b> A customer can put <b>1 to 5</b> bottles of Apple Juice (<code>ProductId</code> 1) into the basket with <code>POST /api/BasketItems</code>. Outside this range the server must refuse the request with status <b>400</b>. A correct request gets <b>200</b>. The request needs the header <code>Authorization: Bearer &lt;token&gt;</code> and the body <code>{"ProductId": 1, "BasketId": "&lt;basket id&gt;", "quantity": &lt;n&gt;}</code>.</p>
+    <p>The Juice Shop screen never lets you go below 1. Does the server check the rule too? Use week 7: find the partitions of the quantity and the boundary values (two-value boundary value analysis). Fill the table, then write <b>one parametrized test</b> with a new customer for each value.</p>
+    <table class="ft" data-t="a3" data-rows="5" data-cols="q,partition,expected,actual,result"></table>
+    <label class="field"><span>Paste your test here.</span><textarea data-k="a3code" data-label="A3 my test" rows="7"></textarea></label>
+    <p>If a test fails and your expected value follows rule Q, you found a defect in Juice Shop. You cannot correct Juice Shop. Write a <b>short bug report</b> (five lines, as in week 9) and keep your test.</p>
+    <div class="inline">
+      <label>Title<input type="text" data-k="a3t" data-label="A3 bug title"></label>
+      <label>Steps (request and body)<input type="text" data-k="a3s" data-label="A3 bug steps"></label>
+      <label>Expected<input type="text" data-k="a3e" data-label="A3 bug expected"></label>
+      <label>Actual<input type="text" data-k="a3a" data-label="A3 bug actual"></label>
+      <label>Severity and why<input type="text" data-k="a3v" data-label="A3 bug severity"></label>
+    </div>
+    <p class="lang-note py-only">Optional: mark the failing value with <code>pytest.param(…, marks=pytest.mark.xfail(reason="bug: …", strict=True))</code>. Then the test run shows the known bug as <code>xfailed</code>, and it tells you when the bug is fixed.</p>
+  </div>
+</section>
+
+<section data-sec="Part B · Our modules together">
+  <h2>Part B · Our modules together (about 25 minutes)</h2>
+
+  <div class="card" data-sub="B0 Specifications">
+    <h3><span class="step">B0</span>Read the specifications (4 minutes)</h3>
+    <p>The rules are also at the top of each module file.</p>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>B1</td><td><b>Basket:</b> <code class="py-only">basket_weight(items)</code><code class="java-only">Basket.weight(items)</code> returns the total weight of the basket in <b>grams</b>. One Apple Juice (1000ml) weighs 1100 g.</td></tr>
+        <tr><td>C1</td><td><b>Courier:</b> <code>quote(weight_kg, city)</code> returns the delivery price in TL. Base price: Ankara 30.00, Istanbul 40.00, other cities 50.00. Plus 5.00 TL for each <b>started kilogram</b> (2.1 kg counts as 3 kg). Over 30 kg: plus 100.00 TL.</td></tr>
+        <tr><td>C2</td><td><b>Courier:</b> when the courier web service does not answer, <code>quote()</code> raises <code class="py-only">CourierDown</code><code class="java-only">CourierDownException</code>.</td></tr>
+        <tr><td>S1</td><td><b>Checkout:</b> an order total of 500.00 TL or more: delivery is free (0.00), the courier is not asked.</td></tr>
+        <tr><td>S2</td><td><b>Checkout:</b> otherwise the fee is the courier’s price for the basket weight <b>in kilograms</b> and the customer’s city.</td></tr>
+        <tr><td>S3</td><td><b>Checkout:</b> if the courier service does not answer, the fee is the flat fee <b>59.90 TL</b>.</td></tr>
+        <tr><td>S4</td><td><b>Checkout:</b> an empty basket is an error.</td></tr>
+      </tbody>
+    </table></div>
+    <label class="field"><span>Calculate by hand with the rules: a basket with <b>2 Apple Juice (1000ml)</b>, order total 120.00 TL, city Ankara. Write the weight in grams, the weight in kilograms, and the fee.</span><input type="text" data-k="b0" data-label="B0 fee by hand (2 Apple Juice, 120 TL, Ankara)"></label>
+  </div>
+
+  <div class="card" data-sub="B1 Real modules together">
+    <h3><span class="step">B1</span>Put the real modules together (8 minutes)</h3>
+    <p>Basket and Courier are tested alone. Now test Checkout with the <b>real</b> Basket and the <b>real</b> Courier: no mock. This is component integration testing, bottom-up.</p>
+    <p class="py-only">Create a new file <code>test_integration.py</code>. Write <code>test_real_parts_work_together()</code>: call <code>delivery_fee(...)</code> with the basket from B0 and <code>Courier()</code>, and compare with your fee from B0. Use <code>pytest.approx</code> for money.</p>
+    <p class="java-only">Create a new file <code>java/src/test/java/juicebar/IntegrationTest.java</code>. Write <code>realPartsWorkTogether()</code>: call <code>Checkout.deliveryFee(...)</code> with the basket from B0 and <code>new Courier()</code>, and compare with your fee from B0 (use a delta of 0.001).</p>
+    <label class="field"><span>Does it pass? If not, what is the actual value?</span><input type="text" data-k="b1act" data-label="B1 actual value"></label>
+    <label class="field"><span>Find the reason. Which interface (between which two modules) is wrong? Which rule does the code break?</span><textarea data-k="b1why" data-label="B1 which interface, which rule"></textarea></label>
+    <label class="field"><span>Correct the code in the right module and run <b>all</b> tests again. Write what you changed, and why you changed this module and not the other one.</span><textarea data-k="b1fix" data-label="B1 my correction"></textarea></label>
+  </div>
+
+  <div class="card" data-sub="B2 Stub">
+    <h3><span class="step">B2</span>A stub for a service that is down (7 minutes)</h3>
+    <p>Rule S3 is about the courier service being down. With the real courier you cannot make this happen on demand. Write a <b>stub</b>: a small courier class whose <code>quote()</code> always raises <code class="py-only">CourierDown</code><code class="java-only">CourierDownException</code>. Then write a test that uses your stub and expects the fee from S3.</p>
+    <p class="lang-note py-only">Write it in <code>test_integration.py</code>. A Mock with <code>side_effect</code> can do the same job; a small class is easier to read.</p>
+    <p class="lang-note java-only">Write it in <code>IntegrationTest.java</code>. A small class that extends <code>Courier</code> is enough; Mockito’s <code>thenThrow</code> can do the same job.</p>
+    <label class="field"><span>Paste your stub and your test.</span><textarea data-k="b2code" data-label="B2 my stub and test" rows="7"></textarea></label>
+    <label class="field"><span>Does it pass? If not, what happens, and which line of the code is the reason? Correct the code and run all tests again.</span><textarea data-k="b2fix" data-label="B2 result and correction"></textarea></label>
+  </div>
+
+  <div class="card" data-sub="B3 Strong mock">
+    <h3><span class="step">B3</span>Make a weak mock test strong (6 minutes)</h3>
+    <p>Look at the given test <code class="py-only">test_fee_comes_from_the_courier</code><code class="java-only">feeComesFromTheCourier()</code>. It passed before your correction in B1.</p>
+    <label class="field"><span>Why did it pass, even though the code was wrong? What does its last line check, and what does it not check?</span><textarea data-k="b3why" data-label="B3 why the weak mock test passed"></textarea></label>
+    <p>Make it strong: the last line must check <b>the values</b> that Checkout sends to the courier (the weight in kilograms and the city). <span class="py-only">Use <code>assert_called_once_with</code> and <code>pytest.approx</code> for the weight.</span><span class="java-only">Use <code>verify(courier).quote(doubleThat(…), eq("Ankara"))</code>.</span></p>
+    <label class="field"><span>Check your strong test: undo your B1 correction for one minute and run the tests. Does your strong mock test fail now? Then put the correction back.</span><input type="text" data-k="b3check" data-label="B3 does the strong test fail on the old code?"></label>
+  </div>
+</section>
+
+<section data-sec="Debrief">
+  <h2>Debrief</h2>
+  <div class="card" data-sub="Debrief questions">
+    <label class="field"><span>1. All unit tests of the three teams passed. Why did they not find the problem of B1?</span><textarea data-k="q1" data-label="Debrief 1"></textarea></label>
+    <label class="field"><span>2. In B2, why could you not test rule S3 with the real courier? Is your stub a stub or a mock? Why?</span><textarea data-k="q2" data-label="Debrief 2"></textarea></label>
+    <label class="field"><span>3. In A3, the Juice Shop screen already stops at 1. Why must the server check rule Q too?</span><textarea data-k="q3" data-label="Debrief 3"></textarea></label>
+  </div>
+</section>
+
+<section data-sec="Part D · Bonus (optional)">
+  <h2>Part D · Bonus at home (optional)</h2>
+  <div class="card" data-sub="D1 LLM API tests">
+    <h3><span class="step">D1</span>Ask an LLM for API tests</h3>
+    <p>Give an LLM (ChatGPT, Claude, Gemini, …) rule L and rule Q from this worksheet, and ask: "Write <span class="py-only">pytest + requests</span><span class="java-only">JUnit + REST Assured</span> tests for these rules. Juice Shop runs at http://localhost:3000." Copy its tests into a new file and run them.</p>
+    <div class="inline">
+      <label>Name and version of the LLM<input type="text" data-k="d1llm" data-label="D1 LLM"></label>
+      <label>Tests written / tests that run without changes<input type="text" data-k="d1n" data-label="D1 tests written / run"></label>
+      <label>Did it test the boundary values 0, 1, 5 and 6?<input type="text" data-k="d1bva" data-label="D1 boundary values"></label>
+      <label>Did any of its tests find the problem of A3?<input type="text" data-k="d1found" data-label="D1 found the A3 problem?"></label>
+    </div>
+    <label class="field"><span>Where did it guess the expected result instead of taking it from the rule? One sentence: what is the human’s job here?</span><textarea data-k="d1who" data-label="D1 guessed expected results, the human's job"></textarea></label>
+  </div>
+</section>
+
+<section>
+  <h2>Hand in</h2>
+  <p>Download your answers. Hand in the downloaded file together with
+  <span class="py-only"><code>test_api.py</code>, <code>test_integration.py</code>, <code>test_checkout.py</code> and <code>checkout.py</code></span><span class="java-only"><code>ApiTest.java</code>, <code>IntegrationTest.java</code>, <code>CheckoutTest.java</code> and <code>Checkout.java</code></span>. You can also push your fork and send the link.</p>
+  <div class="bar">
+    <button class="primary" id="dl" type="button">Download my answers</button>
+    <button id="clear" type="button">Clear all</button>
+    <span class="saved" id="saved"></span>
+  </div>
+  <p id="clearConfirm" class="warnbox" hidden>Do you really want to delete every answer? Then click <b>Clear all</b> again within 5 seconds.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  const KEY = 'seng403-lab6-worksheet';
+  const COLS = {
+    q:'Quantity', partition:'Partition (valid or invalid)', expected:'Expected status (from rule Q)',
+    actual:'Actual status', result:'Pass or fail'
+  };
+  const SELECTS = {
+    result:['Pass','Fail'], partition:['valid','invalid']
+  };
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { state = {}; }
+  const savedEl = document.getElementById('saved');
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); savedEl.textContent = 'Saved at ' + new Date().toLocaleTimeString(); }
+    catch(e) { savedEl.textContent = 'This browser cannot save your answers. Download your answers before you close the page.'; }
+  }
+
+  document.querySelectorAll('table.ft').forEach(t => {
+    const id = t.dataset.t, rows = +t.dataset.rows, cols = t.dataset.cols.split(',');
+    let h = '<thead><tr><th>#</th>' + cols.map(c => `<th>${COLS[c]}</th>`).join('') + '</tr></thead><tbody>';
+    for (let r = 1; r <= rows; r++) {
+      h += `<tr><td class="n">${r}</td>` + cols.map(c => {
+        const k = `${id}.${r}.${c}`, lab = `${COLS[c]} ${r}`;
+        if (SELECTS[c]) return `<td><select data-k="${k}" aria-label="${lab}"><option></option>${SELECTS[c].map(o => `<option>${o}</option>`).join('')}</select></td>`;
+        if (false) return `<td><textarea data-k="${k}" rows="2" aria-label="${lab}" style="min-width:200px"></textarea></td>`;
+        const w = (c === 'q') ? ' style="min-width:70px;max-width:110px"' : ' style="min-width:100px"';
+        return `<td><input type="text" data-k="${k}"${w} aria-label="${lab}"></td>`;
+      }).join('') + '</tr>';
+    }
+    t.innerHTML = h + '</tbody>';
+  });
+
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (state[k] != null) el.value = state[k];
+    const save = () => { state[k] = el.value; persist(); };
+    el.addEventListener('input', save); el.addEventListener('change', save);
+  });
+
+  const track = document.getElementById('track');
+  function applyTrack(){ document.body.className = 'track-' + (track.value || 'python'); }
+  track.addEventListener('change', applyTrack); applyTrack();
+
+  function tableMd(t){
+    const cols = t.dataset.cols.split(','), rows = +t.dataset.rows, id = t.dataset.t;
+    let md = '| # | ' + cols.map(c => COLS[c]).join(' | ') + ' |\n|' + '---|'.repeat(cols.length + 1) + '\n';
+    for (let r = 1; r <= rows; r++) {
+      const vals = cols.map(c => (state[`${id}.${r}.${c}`] || '').replace(/\|/g, '/').replace(/\n/g, ' '));
+      if (vals.some(v => v.trim())) md += `| ${r} | ${vals.join(' | ')} |\n`;
+    }
+    return md;
+  }
+  document.getElementById('dl').addEventListener('click', () => {
+    const other = (state.track === 'java') ? '.py-only' : '.java-only';
+    const v = k => (state[k] || '').trim() || '—';
+    let md = `# SENG 403 · Lab 6 answers\n\n- Name(s): ${v('name')}\n- Student no: ${v('no')}\n- Track: ${state.track || 'python'}\n- Downloaded: ${new Date().toLocaleString()}\n`;
+    let part = '';
+    document.querySelectorAll('[data-sub]').forEach(card => {
+      const sec = card.closest('[data-sec]').dataset.sec;
+      if (sec !== part) { part = sec; md += `\n## ${sec}\n`; }
+      md += `\n### ${card.dataset.sub}\n\n`;
+      card.querySelectorAll('table.ft').forEach(t => { md += tableMd(t) + '\n'; });
+      card.querySelectorAll('[data-label]').forEach(el => { if (el.closest(other)) return; md += `- ${el.dataset.label}: ${v(el.dataset.k)}\n`; });
+    });
+    const blob = new Blob([md], {type: 'text/markdown;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `SENG403_Lab6_${(state.no || 'answers').replace(/[^\w-]/g, '')}.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  let armed = null; const cc = document.getElementById('clearConfirm');
+  document.getElementById('clear').addEventListener('click', () => {
+    if (!armed) { cc.hidden = false; armed = setTimeout(() => { armed = null; cc.hidden = true; }, 5000); return; }
+    clearTimeout(armed); armed = null; cc.hidden = true;
+    state = {}; persist();
+    document.querySelectorAll('[data-k]').forEach(el => { el.value = ''; });
+    track.value = 'python'; applyTrack();
+  });
+})();
+</script>
+</body>
+</html>

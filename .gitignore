@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+java/target/
+.DS_Store
+my_answers*.json
