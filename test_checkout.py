@@ -19,7 +19,8 @@ def test_fee_comes_from_the_courier():
     courier = Mock()
     courier.quote.return_value = 42.00
     assert delivery_fee(ITEMS, 120.00, "Ankara", courier) == 42.00
-    courier.quote.assert_called_once()
+    # strong: checks WHAT Checkout sends to the courier (rule S2: weight in kg, city)
+    courier.quote.assert_called_once_with(pytest.approx(2.2), "Ankara")
 
 
 def test_empty_basket_is_an_error():
