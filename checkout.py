@@ -9,6 +9,7 @@ the fee is the flat fee 59.90 TL.
 Specification S4: an empty basket raises ValueError.
 """
 from basket import basket_weight
+from courier import CourierDown
 
 FREE_FROM = 500.00
 FLAT_FEE = 59.90
@@ -19,8 +20,8 @@ def delivery_fee(items, order_total, city, courier):
         raise ValueError("the basket is empty")
     if order_total >= FREE_FROM:
         return 0.00
-    weight = basket_weight(items)
+    weight_kg = basket_weight(items) / 1000   # basket gives GRAMS (B1), courier wants KILOGRAMS (C1)
     try:
-        return courier.quote(weight, city)
-    except ConnectionError:
+        return courier.quote(weight_kg, city)
+    except CourierDown:                       # rule C2/S3: the courier raises CourierDown
         return FLAT_FEE
